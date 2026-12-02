@@ -46,10 +46,17 @@ git fetch template && git checkout template/v2 .github
 Покрытие тестами проекта:
 go test -cover ./...
 
+
+Смена репозитория:
+- как было: git remote add -m v2 template https://github.com/Yandex-Practicum/go-musthave-shortener-tpl.git
+- как должно стать git remote add -m v2 template https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git
+- команда для смены репозитория шаблона: git remote set-url template https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git
+
 Накатывание/откат миграций
 migrate create -ext sql -dir ./migrations -seq create_shortener_table
 migrate -database "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"  -path ./migrations up
 migrate -database "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"  -path ./migrations down
+migrate -database "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"  -path ./migrations force 1
 
 Запуск приложения с файловым хранилищем:
 go run . -f "test.txt"
@@ -64,3 +71,11 @@ go run . -d "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"
 10 shortenertest -test.v -test.run=^TestIteration10$ -binary-path=cmd/shortener/shortener -source-path=. -server-port=8080 -file-storage-path=storage.txt -database-dsn "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"
 
 11 shortenertest -test.v -test.run=^TestIteration11$ -binary-path=cmd/shortener/shortener -server-port=8080 -database-dsn "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"
+
+12 shortenertest -test.v -test.run=^TestIteration12$ -binary-path=cmd/shortener/shortener -server-port=8080 -database-dsn "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"
+
+13 shortenertest -test.v -test.run=^TestIteration13$ -binary-path=cmd/shortener/shortener -server-port=8080 -database-dsn "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"
+
+14 shortenertest -test.v -test.run=^TestIteration14$ -binary-path=cmd/shortener/shortener -database-dsn "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"
+
+15 shortenertest -test.v -test.run=^TestIteration15$ -binary-path=cmd/shortener/shortener -database-dsn "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"

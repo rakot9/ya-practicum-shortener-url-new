@@ -4,7 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
 	"sync"
 )
 
@@ -24,22 +25,22 @@ func NewInMemoryRepository(configParams config.Flags) *InMemoryRepository {
 	}
 }
 
-func (r *InMemoryRepository) Save(ctx context.Context, key string, url string, correlationID string) (string, error) {
+func (r *InMemoryRepository) Save(ctx context.Context, key string, url string, correlationID string, userID *int32) (string, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.store[key] = url
 	return key, nil
 }
 
-func (r *InMemoryRepository) Find(ctx context.Context, key string) (string, error) {
+func (r *InMemoryRepository) Find(ctx context.Context, key string) (string, bool, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
 	url, exists := r.store[key]
 	if !exists {
-		return "", fmt.Errorf("key not found %s: %w", key, ErrNotFound)
+		return "", false, fmt.Errorf("key not found %s: %w", key, ErrNotFound)
 	}
-	return url, nil
+	return url, false, nil
 }
 
 func (r *InMemoryRepository) FindByOriginalURL(ctx context.Context, URL string) (string, error) {
@@ -57,4 +58,16 @@ func (r *InMemoryRepository) FindByOriginalURL(ctx context.Context, URL string) 
 
 func (r *InMemoryRepository) Close() error {
 	return nil
+}
+
+func (r *InMemoryRepository) GetLastUserId() (int, error) {
+	return 1, nil
+}
+
+func (r *InMemoryRepository) FindUserURLs(ctx context.Context, userID *int32) ([]model.Shortener, error) {
+	return nil, nil
+}
+
+func (r *InMemoryRepository) DeleteUserURLs(ctx context.Context, userID *int32, URLs []string) ([]int32, error) {
+	return nil, nil
 }

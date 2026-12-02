@@ -3,7 +3,7 @@ package db
 import (
 	"context"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
 	"go.uber.org/zap"
 )
 

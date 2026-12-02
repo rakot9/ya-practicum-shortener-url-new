@@ -6,14 +6,14 @@ import (
 	"os"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config/db"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/handler"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/repository"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/router"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
-	"github.com/rakot9/ya-practicum-shortener-url/migrations"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config/db"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/handler"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/repository"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/router"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
+	"github.com/rakot9/ya-practicum-shortener-url-new/migrations"
 	"go.uber.org/zap"
 )
 
@@ -64,7 +64,12 @@ func main() {
 }
 
 func (app *application) configureHandler(storageRepo service.URLRepository) *handler.Handler {
-	service := service.NewURLService(storageRepo, app.txm)
+
+	// Инициализируем функционал получения пользователя из контекста
+	userRepo := repository.NewUserRepository(app.txm.GetPool())
+	userContext := service.NewUserService(userRepo)
+
+	service := service.NewURLService(storageRepo, app.txm, userContext)
 
 	cfg := &handler.FlagEnv{
 		FlagRunAddr:           app.configParams.FlagRunAddr,

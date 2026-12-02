@@ -5,12 +5,13 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/model"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/repository"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
-	"go.uber.org/zap"
 	"math/big"
 	"net/url"
+
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/repository"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
+	"go.uber.org/zap"
 )
 
 const base62Alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
@@ -27,23 +28,31 @@ type BatchError struct {
 }
 
 type URLRepository interface {
-	Save(ctx context.Context, key string, url string, correlationID string) (string, error)
-	Find(ctx context.Context, key string) (string, error)
+	Save(ctx context.Context, key string, url string, correlationID string, userID *int32) (string, error)
+	Find(ctx context.Context, key string) (string, bool, error)
 	FindByOriginalURL(ctx context.Context, URL string) (string, error)
 	Close() error
+	FindUserURLs(ctx context.Context, userID *int32) ([]model.Shortener, error)
+	DeleteUserURLs(ctx context.Context, userID *int32, URLs []string) ([]int32, error)
+}
+
+type UserContext interface {
+	getUser(ctx context.Context) (*int32, error)
 }
 
 // URLService управляет бизнес-логикой генерации ключей и координирует работу с репозиторием.
 type URLService struct {
-	repo URLRepository
-	Txm  *txctx.TxManager
+	storageRepo URLRepository
+	Txm         *txctx.TxManager
+	userContext UserContext
 }
 
 // NewURLService принимает любой репозиторий, удовлетворяющий интерфейсу URLRepository.
-func NewURLService(repo URLRepository, txm *txctx.TxManager) *URLService {
+func NewURLService(storageRepo URLRepository, txm *txctx.TxManager, userContext UserContext) *URLService {
 	return &URLService{
-		repo: repo,
-		Txm:  txm,
+		storageRepo: storageRepo,
+		Txm:         txm,
+		userContext: userContext,
 	}
 }
 
@@ -51,7 +60,7 @@ func NewURLService(repo URLRepository, txm *txctx.TxManager) *URLService {
 func (s *URLService) ShortenURL(ctx context.Context, url string, correlationID string) (string, error) {
 	for i := 10; i > 0; i-- {
 
-		shortURL, err := s.repo.FindByOriginalURL(ctx, url)
+		shortURL, err := s.storageRepo.FindByOriginalURL(ctx, url)
 
 		if err != nil {
 			if !errors.Is(err, repository.ErrNotFound) {
@@ -69,10 +78,19 @@ func (s *URLService) ShortenURL(ctx context.Context, url string, correlationID s
 		}
 
 		// Проверяем, существует ли уже ключ в репозитории
-		_, err = s.repo.Find(ctx, key)
+		_, _, err = s.storageRepo.Find(ctx, key)
 		if errors.Is(err, repository.ErrNotFound) {
 			// Ключ свободен, сохраняем и выходим из цикла
-			if key, err = s.repo.Save(ctx, key, url, correlationID); err != nil {
+
+			var userID *int32
+
+			userID, err := s.userContext.getUser(ctx)
+			if err != nil {
+				return "", fmt.Errorf("failed use user for the store: %w", err)
+			}
+
+			if key, err = s.storageRepo.Save(ctx, key, url, correlationID, userID); err != nil {
+				fmt.Printf("Save error %v", err)
 				return "", fmt.Errorf("failed to save url: %w", err)
 			}
 			return key, nil
@@ -142,8 +160,60 @@ func (s *URLService) ShortenBatch(ctx context.Context, batchRequestItems []model
 }
 
 // GetURL возвращает оригинальный URL по его короткому ключу.
-func (s *URLService) GetURL(ctx context.Context, key string) (string, error) {
-	return s.repo.Find(ctx, key)
+func (s *URLService) GetURL(ctx context.Context, key string) (string, bool, error) {
+	return s.storageRepo.Find(ctx, key)
+}
+
+func (s *URLService) GetUserURLs(ctx context.Context, domain string) ([]model.BatchResponseUserURLItem, error) {
+	var userID *int32
+
+	userID, err := s.userContext.getUser(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed use user for the store: %w", err)
+	}
+
+	userURLs, err := s.storageRepo.FindUserURLs(ctx, userID)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var batchUserURLs []model.BatchResponseUserURLItem
+
+	for _, userURLValue := range userURLs {
+
+		url, err := url.JoinPath(domain, userURLValue.ShortURL)
+
+		if err != nil {
+			return nil, fmt.Errorf("join short url: %w", ErrBadRequest)
+		}
+
+		userURLItem := model.BatchResponseUserURLItem{
+			OriginalURL: userURLValue.OriginalURL,
+			ShortURL:    url,
+		}
+
+		batchUserURLs = append(batchUserURLs, userURLItem)
+	}
+
+	return batchUserURLs, nil
+}
+
+func (s *URLService) DeleteUserURLs(ctx context.Context, URLs []string) ([]int32, error) {
+	var userID *int32
+
+	userID, err := s.userContext.getUser(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed use user for the store: %w", err)
+	}
+
+	userURLsID, err := s.storageRepo.DeleteUserURLs(ctx, userID, URLs)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return userURLsID, nil
 }
 
 // Вспомогательный метод генерации ключа остался внутри сервиса, так как это бизнес-логика.
