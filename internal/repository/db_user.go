@@ -2,17 +2,11 @@ package repository
 
 import (
 	"context"
-	// "database/sql"
-	// "errors"
 	"fmt"
 
-	// "github.com/google/uuid"
-	// "github.com/jackc/pgerrcode"
-	// "github.com/jackc/pgx/v5"
-	// "github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/model"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
 	"time"
 )
 

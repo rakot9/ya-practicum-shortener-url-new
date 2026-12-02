@@ -3,8 +3,8 @@ package router
 import (
 	"github.com/go-chi/chi/v5"
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/handler"
-	shortenerMiddleware "github.com/rakot9/ya-practicum-shortener-url/internal/middleware"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/handler"
+	shortenerMiddleware "github.com/rakot9/ya-practicum-shortener-url-new/internal/middleware"
 	"go.uber.org/zap"
 )
 

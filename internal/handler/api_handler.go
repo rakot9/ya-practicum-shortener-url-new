@@ -6,15 +6,13 @@ import (
 	"errors"
 	"fmt"
 
-	// "fmt"
-
 	"net/http"
 	"net/url"
 	"strings"
 
-	"github.com/rakot9/ya-practicum-shortener-url/internal/model"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
 	"go.uber.org/zap"
 )
 

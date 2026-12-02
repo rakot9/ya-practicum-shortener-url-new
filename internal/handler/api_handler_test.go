@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config/db"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config/db"
 	"go.uber.org/zap"
 
 	"github.com/stretchr/testify/assert"

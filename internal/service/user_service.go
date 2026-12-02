@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/rakot9/ya-practicum-shortener-url/internal/ctxkey"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/repository"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/ctxkey"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/repository"
 )
 
 type UserService struct {

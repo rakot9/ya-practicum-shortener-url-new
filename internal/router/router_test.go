@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config/db"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/handler"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/repository"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config/db"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/handler"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/repository"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
 	"go.uber.org/zap"
 )
 

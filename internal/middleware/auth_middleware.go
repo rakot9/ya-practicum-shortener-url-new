@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/ctxkey"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/ctxkey"
 	"go.uber.org/zap"
 )
 
