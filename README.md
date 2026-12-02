@@ -46,6 +46,12 @@ git fetch template && git checkout template/v2 .github
 Покрытие тестами проекта:
 go test -cover ./...
 
+
+Смена репозитория:
+- как было: git remote add -m v2 template https://github.com/Yandex-Practicum/go-musthave-shortener-tpl.git
+- как должно стать git remote add -m v2 template https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git
+- команда для смены репозитория шаблона: git remote set-url template https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git
+
 Накатывание/откат миграций
 migrate create -ext sql -dir ./migrations -seq create_shortener_table
 migrate -database "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"  -path ./migrations up
