@@ -61,7 +61,7 @@ func (r *InMemoryRepository) Close() error {
 	return nil
 }
 
-func (r *InMemoryRepository) GetLastUserId() (int, error) {
+func (r *InMemoryRepository) GetLastUserID() (int, error) {
 	return 1, nil
 }
 

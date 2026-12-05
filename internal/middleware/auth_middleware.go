@@ -105,12 +105,12 @@ func EnsureUserCookieMiddleware(logger *zap.Logger, secretKey []byte) func(next 
 
 			// Если куки не было или она не прошла проверку
 			if needNewCookie {
-				new_user_uuid := uuid.New().String()
-				userUUID = new_user_uuid
+				newUserUUID := uuid.New().String()
+				userUUID = newUserUUID
 
 				http.SetCookie(w, &http.Cookie{
 					Name:     cookieName,
-					Value:    signValue(new_user_uuid, secretKey),
+					Value:    signValue(newUserUUID, secretKey),
 					Path:     "/",
 					MaxAge:   86400 * 30, // 30 дней
 					HttpOnly: true,

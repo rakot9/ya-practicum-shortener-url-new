@@ -22,7 +22,7 @@ type FlagEnv struct {
 }
 
 type Handler struct {
-	UrlService *service.URLService
+	URLService *service.URLService
 	flagEnv    *FlagEnv
 	txm        *txctx.TxManager
 	logger     *zap.Logger
@@ -30,7 +30,7 @@ type Handler struct {
 
 func NewHandler(urlService *service.URLService, flagEnv *FlagEnv, txm *txctx.TxManager, logger *zap.Logger) *Handler {
 	return &Handler{
-		UrlService: urlService,
+		URLService: urlService,
 		flagEnv:    flagEnv,
 		txm:        txm,
 		logger:     logger,
@@ -63,7 +63,7 @@ func (h *Handler) MainPage(res http.ResponseWriter, req *http.Request) {
 
 	URLtoShorten := bodyText
 
-	key, err := h.UrlService.ShortenURL(req.Context(), URLtoShorten, "")
+	key, err := h.URLService.ShortenURL(req.Context(), URLtoShorten, "")
 
 	isSetOriginalURLInStorage := false
 
@@ -106,7 +106,7 @@ func (h *Handler) MainPage(res http.ResponseWriter, req *http.Request) {
 func (h *Handler) PageByID(res http.ResponseWriter, req *http.Request) {
 	id := chi.URLParam(req, "id")
 
-	url, isDeleted, err := h.UrlService.GetURL(req.Context(), id)
+	url, isDeleted, err := h.URLService.GetURL(req.Context(), id)
 
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {

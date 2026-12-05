@@ -139,7 +139,7 @@ func (r *FileStorgeRepository) Close() error {
 	return nil
 }
 
-func (r *FileStorgeRepository) GetLastUserId() (int, error) {
+func (r *FileStorgeRepository) GetLastUserID() (int, error) {
 	return 1, nil
 }
 

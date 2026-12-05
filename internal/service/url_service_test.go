@@ -36,7 +36,7 @@ func (m *MockURLRepository) Close() error {
 	return nil
 }
 
-func (m *MockURLRepository) GetLastUserId() (int, error) {
+func (m *MockURLRepository) GetLastUserID() (int, error) {
 	return 1, nil
 }
 

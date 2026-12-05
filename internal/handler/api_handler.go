@@ -46,7 +46,7 @@ func (h *Handler) APIShortURL(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	key, err := h.UrlService.ShortenURL(req.Context(), shortURL.URL, "")
+	key, err := h.URLService.ShortenURL(req.Context(), shortURL.URL, "")
 
 	isSetOriginalURLInStorage := false
 	if err != nil {
@@ -130,7 +130,7 @@ func (h *Handler) APIShortURLBatch(res http.ResponseWriter, req *http.Request) {
 
 	var BatchShortURLResponseItems []model.BatchResponseItem
 
-	BatchShortURLResponseItems, err = h.UrlService.ShortenBatch(req.Context(), batchRequestItems, h.flagEnv.FlagRunShorternerAddr)
+	BatchShortURLResponseItems, err = h.URLService.ShortenBatch(req.Context(), batchRequestItems, h.flagEnv.FlagRunShorternerAddr)
 
 	var isSetOriginalURLInStorage = false
 
@@ -181,7 +181,7 @@ func (h *Handler) APIUserURLs(res http.ResponseWriter, req *http.Request) {
 
 	var BatchResponseUserURLItems []model.BatchResponseUserURLItem
 
-	BatchResponseUserURLItems, err := h.UrlService.GetUserURLs(req.Context(), h.flagEnv.FlagRunShorternerAddr)
+	BatchResponseUserURLItems, err := h.URLService.GetUserURLs(req.Context(), h.flagEnv.FlagRunShorternerAddr)
 
 	if err != nil {
 		http.Error(res, err.Error(), http.StatusInternalServerError)
@@ -241,7 +241,7 @@ func (h *Handler) APIUserURLsDelete(res http.ResponseWriter, req *http.Request) 
 		return
 	}
 
-	err = h.UrlService.DeleteUserURLs(req.Context(), batchRequestItems)
+	err = h.URLService.DeleteUserURLs(req.Context(), batchRequestItems)
 
 	if err != nil {
 		http.Error(res, err.Error(), http.StatusInternalServerError)

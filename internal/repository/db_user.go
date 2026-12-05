@@ -10,8 +10,8 @@ import (
 	"time"
 )
 
-const user_password_stube = "secure_pass"
-const user_email_domain_stube = "@test.ru"
+const userPasswordStube = "secure_pass"
+const userEmailDomainStube = "@test.ru"
 
 type UserRepository struct {
 	pool *pgxpool.Pool
@@ -59,11 +59,11 @@ func (r *UserRepository) FindUser(ctx context.Context, userUUID string) (*model.
 }
 
 func (r *UserRepository) CreateUser(ctx context.Context, userUUID string) (*int32, error) {
-	new_user_uuid := userUUID
-	new_user_email := new_user_uuid + user_email_domain_stube
-	new_user_password := user_password_stube
+	newUserUUID := userUUID
+	newUserEmail := newUserUUID + userEmailDomainStube
+	newUserPassword := userPasswordStube
 
-	userID, err := r.FindOrCreateUser(ctx, new_user_uuid, new_user_email, new_user_password)
+	userID, err := r.FindOrCreateUser(ctx, newUserUUID, newUserEmail, newUserPassword)
 
 	if err != nil || userID == nil {
 		return nil, fmt.Errorf("error create user %w", err)
