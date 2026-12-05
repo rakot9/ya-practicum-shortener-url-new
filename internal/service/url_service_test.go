@@ -40,20 +40,20 @@ func (m *MockURLRepository) GetLastUserID() (int, error) {
 	return 1, nil
 }
 
-func (r *MockURLRepository) FindUser(ctx context.Context, userID *int32) (*model.User, error) {
+func (m *MockURLRepository) FindUser(ctx context.Context, userID *int32) (*model.User, error) {
 	return nil, nil
 }
 
-func (r *MockURLRepository) FindOrCreateUser(ctx context.Context, uuid string, email string, password string) (*int, error) {
+func (m *MockURLRepository) FindOrCreateUser(ctx context.Context, uuid string, email string, password string) (*int, error) {
 
 	return nil, nil
 }
 
-func (r *MockURLRepository) FindUserURLs(ctx context.Context, userID *int32) ([]model.Shortener, error) {
+func (m *MockURLRepository) FindUserURLs(ctx context.Context, userID *int32) ([]model.Shortener, error) {
 	return nil, nil
 }
 
-func (r *MockURLRepository) DeleteUserURLs(ctx context.Context, tasks []task.DeleteTask) error {
+func (m *MockURLRepository) DeleteUserURLs(ctx context.Context, tasks []task.DeleteTask) error {
 	return nil
 }
 
