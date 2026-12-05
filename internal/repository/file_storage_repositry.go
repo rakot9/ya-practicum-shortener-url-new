@@ -9,7 +9,9 @@ import (
 	"io"
 	"os"
 
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/task"
 )
 
 type FileStorage struct {
@@ -38,7 +40,7 @@ func NewFileStorgeRepository(configParams config.Flags) (*FileStorgeRepository, 
 	}, nil
 }
 
-func (r *FileStorgeRepository) Save(ctx context.Context, key string, URL string, correlationID string) (string, error) {
+func (r *FileStorgeRepository) Save(ctx context.Context, key string, URL string, correlationID string, userID *int32) (string, error) {
 	idV4 := uuid.New()
 
 	saveData := FileStorage{
@@ -60,9 +62,9 @@ func (r *FileStorgeRepository) Save(ctx context.Context, key string, URL string,
 	return key, err
 }
 
-func (r *FileStorgeRepository) Find(ctx context.Context, key string) (string, error) {
+func (r *FileStorgeRepository) Find(ctx context.Context, key string) (string, bool, error) {
 	if _, err := r.file.Seek(0, io.SeekStart); err != nil {
-		return "", err
+		return "", false, err
 	}
 
 	scanner := bufio.NewScanner(r.file)
@@ -83,16 +85,16 @@ func (r *FileStorgeRepository) Find(ctx context.Context, key string) (string, er
 		}
 
 		if fileStorage.ShortURL == key {
-			return fileStorage.OriginalURL, nil
+			return fileStorage.OriginalURL, false, nil
 		}
 
 	}
 
 	if err := scanner.Err(); err != nil {
-		return "", err
+		return "", false, err
 	}
 
-	return "", fmt.Errorf("key not found in storage file %s: %w", key, ErrNotFound)
+	return "", false, fmt.Errorf("key not found in storage file %s: %w", key, ErrNotFound)
 }
 
 func (r *FileStorgeRepository) FindByOriginalURL(ctx context.Context, URL string) (string, error) {
@@ -134,5 +136,17 @@ func (r *FileStorgeRepository) Close() error {
 	if r.file != nil {
 		return r.file.Close()
 	}
+	return nil
+}
+
+func (r *FileStorgeRepository) GetLastUserID() (int, error) {
+	return 1, nil
+}
+
+func (r *FileStorgeRepository) FindUserURLs(ctx context.Context, userID *int32) ([]model.Shortener, error) {
+	return nil, nil
+}
+
+func (r *FileStorgeRepository) DeleteUserURLs(ctx context.Context, tasks []task.DeleteTask) error {
 	return nil
 }

@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config/db"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/handler"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/repository"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config/db"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/handler"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/repository"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
 	"go.uber.org/zap"
 )
 
@@ -22,7 +22,14 @@ func initRepository(configParams config.Flags) service.URLRepository {
 
 // Инициализация хендлера с mock сервисом
 func setupTestHandler(configParams config.Flags, storageRepo service.URLRepository, txm *txctx.TxManager, logger *zap.Logger) *handler.Handler {
-	service := service.NewURLService(storageRepo, txm)
+	// userRepo := repository.NewUserRepository(txm.GetPool())
+	// userContext := service.NewUserService(userRepo)
+	var userContext service.UserContext
+
+	zapLogger, _ := zap.NewProduction()
+	defer zapLogger.Sync()
+
+	service := service.NewURLService(storageRepo, txm, userContext, zapLogger)
 
 	cfg := &handler.FlagEnv{
 		FlagRunAddr:           configParams.FlagRunAddr,
@@ -49,7 +56,7 @@ func TestRouter(t *testing.T) {
 	repo := initRepository(flags)
 	h := setupTestHandler(flags, repo, txm, zapLogger)
 
-	r := Router(h, zapLogger)
+	r := Router(h, zapLogger, flags)
 
 	// Структура табличного теста
 	tests := []struct {

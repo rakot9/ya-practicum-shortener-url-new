@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config/db"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config/db"
 	"go.uber.org/zap"
 
 	"github.com/stretchr/testify/assert"
@@ -19,8 +19,9 @@ func TestHandler_ApiShortURL(t *testing.T) {
 	flags := config.Flags{
 		FlagRunAddr:           "localhost:8080",
 		FlagRunShorternerAddr: "http://localhost:8080",
-		FlagFileStoragePath:   "shortener.txt",
+		FlagFileStoragePath:   "",
 		FlagInMemoryStorage:   true,
+		FlagDBDSN:             "",
 	}
 
 	zapLogger, _ := zap.NewProduction()

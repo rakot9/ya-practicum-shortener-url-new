@@ -9,11 +9,11 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/config/db"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/repository"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service"
-	"github.com/rakot9/ya-practicum-shortener-url/internal/service/txctx"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config/db"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/repository"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
 )
@@ -41,7 +41,14 @@ func initRepository(configParams config.Flags) service.URLRepository {
 
 // Инициализация хендлера с mock сервисом
 func setupTestHandler(configParams config.Flags, storageRepo service.URLRepository, txm *txctx.TxManager, logger *zap.Logger) *Handler {
-	service := service.NewURLService(storageRepo, txm)
+	var userContext service.UserContext
+	// userRepo := repository.NewUserRepository(txm.GetPool())
+	// userContext := service.NewUserService(userRepo)
+
+	zapLogger, _ := zap.NewProduction()
+	defer zapLogger.Sync()
+
+	service := service.NewURLService(storageRepo, txm, userContext, zapLogger)
 
 	cfg := &FlagEnv{
 		FlagRunAddr:           configParams.FlagRunAddr,
@@ -55,8 +62,9 @@ func TestHandler_MainPage(t *testing.T) {
 	flags := config.Flags{
 		FlagRunAddr:           "localhost:8080",
 		FlagRunShorternerAddr: "http://localhost:8080",
-		FlagFileStoragePath:   "shortener.txt",
+		FlagFileStoragePath:   "",
 		FlagInMemoryStorage:   true,
+		FlagDBDSN:             "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -141,10 +149,12 @@ func TestHandler_PageByID(t *testing.T) {
 	repo := initRepository(flags)
 	h := setupTestHandler(flags, repo, txm, zapLogger)
 
+	var userID int32 = 1
+
 	// Предзаполняем репозиторий для теста существующего ID
 	targetURL := "https://yandex.ru"
 	existingID := "shortKey123"
-	existingID, _ = repo.Save(ctx, existingID, targetURL, "")
+	existingID, _ = repo.Save(ctx, existingID, targetURL, "", &userID)
 
 	tests := []struct {
 		name       string
