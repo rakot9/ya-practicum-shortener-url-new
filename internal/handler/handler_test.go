@@ -41,8 +41,9 @@ func initRepository(configParams config.Flags) service.URLRepository {
 
 // Инициализация хендлера с mock сервисом
 func setupTestHandler(configParams config.Flags, storageRepo service.URLRepository, txm *txctx.TxManager, logger *zap.Logger) *Handler {
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := service.NewUserService(userRepo)
+	var userContext service.UserContext
+	// userRepo := repository.NewUserRepository(txm.GetPool())
+	// userContext := service.NewUserService(userRepo)
 
 	zapLogger, _ := zap.NewProduction()
 	defer zapLogger.Sync()
@@ -61,8 +62,9 @@ func TestHandler_MainPage(t *testing.T) {
 	flags := config.Flags{
 		FlagRunAddr:           "localhost:8080",
 		FlagRunShorternerAddr: "http://localhost:8080",
-		FlagFileStoragePath:   "shortener.txt",
+		FlagFileStoragePath:   "",
 		FlagInMemoryStorage:   true,
+		FlagDBDSN:             "",
 	}
 
 	zapLogger, _ := zap.NewProduction()

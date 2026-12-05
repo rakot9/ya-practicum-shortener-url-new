@@ -19,8 +19,9 @@ func TestHandler_ApiShortURL(t *testing.T) {
 	flags := config.Flags{
 		FlagRunAddr:           "localhost:8080",
 		FlagRunShorternerAddr: "http://localhost:8080",
-		FlagFileStoragePath:   "shortener.txt",
+		FlagFileStoragePath:   "",
 		FlagInMemoryStorage:   true,
+		FlagDBDSN:             "",
 	}
 
 	zapLogger, _ := zap.NewProduction()

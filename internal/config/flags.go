@@ -2,7 +2,6 @@ package config
 
 import (
 	"encoding/base64"
-	"errors"
 	"flag"
 	"fmt"
 	"github.com/joho/godotenv"
@@ -48,25 +47,29 @@ func ParseFlags(args []string) (Flags, error) {
 	fs.BoolVar(&flags.FlagInMemoryStorage, "m", false, "Хранение в памяти")
 	fs.StringVar(&flags.FlagDBDSN, "d", defaultDBDSN, "DSN подключения к БД")
 
-	_ = fs.Parse(args)
-
 	_ = godotenv.Load()
 
-	cookieSigningKey := os.Getenv("COOKIE_SIGNING_KEY")
-	if cookieSigningKey == "" {
-		return Flags{}, errors.New("COOKIE_SIGNING_KEY is required")
+	parseKey := func(val string) error {
+		if val == "" {
+			return nil
+		}
+		decoded, err := base64.StdEncoding.DecodeString(val)
+		if err != nil {
+			return fmt.Errorf("некорректный base64 ключ: %w", err)
+		}
+		flags.CookieSecret = decoded
+		return nil
 	}
 
-	key, err := base64.StdEncoding.DecodeString(cookieSigningKey)
-	if err != nil {
-		return Flags{}, fmt.Errorf("invalid COOKIE_SIGNING_KEY base64: %w", err)
+	if envKey := os.Getenv("COOKIE_SIGNING_KEY"); envKey != "" {
+		if err := parseKey(envKey); err != nil {
+			return Flags{}, err
+		}
 	}
 
-	if len(key) < 32 {
-		return Flags{}, fmt.Errorf("COOKIE_SIGNING_KEY must decode to at least 32 bytes, got %d", len(key))
-	}
+	fs.Func("CookieSecret", "Ключ подписи cookie в Base64", parseKey)
 
-	flags.CookieSecret = key
+	fs.Parse(args)
 
 	return flags, nil
 }

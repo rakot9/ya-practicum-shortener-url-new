@@ -17,6 +17,7 @@ func TestParseFlags(t *testing.T) {
 				FlagRunAddr:           "localhost:8080",
 				FlagRunShorternerAddr: "http://localhost:8080",
 				FlagFileStoragePath:   "",
+				FlagInMemoryStorage:   false,
 			},
 		},
 		{

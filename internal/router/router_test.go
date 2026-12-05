@@ -22,8 +22,9 @@ func initRepository(configParams config.Flags) service.URLRepository {
 
 // Инициализация хендлера с mock сервисом
 func setupTestHandler(configParams config.Flags, storageRepo service.URLRepository, txm *txctx.TxManager, logger *zap.Logger) *handler.Handler {
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := service.NewUserService(userRepo)
+	// userRepo := repository.NewUserRepository(txm.GetPool())
+	// userContext := service.NewUserService(userRepo)
+	var userContext service.UserContext
 
 	zapLogger, _ := zap.NewProduction()
 	defer zapLogger.Sync()

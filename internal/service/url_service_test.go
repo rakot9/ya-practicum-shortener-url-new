@@ -18,6 +18,10 @@ type MockURLRepository struct {
 	mock.Mock
 }
 
+type MockUserRepository struct {
+	mock.Mock
+}
+
 func (m *MockURLRepository) Find(ctx context.Context, key string) (string, bool, error) {
 	args := m.Called(key)
 	return args.String(0), false, args.Error(1)
@@ -57,10 +61,15 @@ func (m *MockURLRepository) DeleteUserURLs(ctx context.Context, tasks []task.Del
 	return nil
 }
 
+func (mu *MockUserRepository) getUser(ctx context.Context) (*int32, error) {
+	return nil, nil
+}
+
 func TestURLService_ShortenURL_Success(t *testing.T) {
 
 	flags := config.Flags{
-		FlagDBDSN: "postgres://test:test@127.0.0.1:5432/test?sslmode=disable",
+		FlagDBDSN:           "",
+		FlagInMemoryStorage: true,
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -69,9 +78,7 @@ func TestURLService_ShortenURL_Success(t *testing.T) {
 	ctx := context.Background()
 	txm := db.Parse(ctx, flags.FlagDBDSN, zapLogger)
 	mockRepo := new(MockURLRepository)
-
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := NewUserService(userRepo)
+	var userContext UserContext
 
 	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
@@ -82,6 +89,7 @@ func TestURLService_ShortenURL_Success(t *testing.T) {
 	// 2. Метод Save успешно сохранит пару ключ-значение.
 	mockRepo.On("Find", mock.AnythingOfType("string")).Return("", repository.ErrNotFound).Once()
 	mockRepo.On("Save", mock.AnythingOfType("string"), targetURL).Return(nil).Once()
+	//mockUserContext.On("getUser", mock.AnythingOfType("string")).Return(1, nil).Once()
 
 	key, err := service.ShortenURL(ctx, targetURL, "")
 
@@ -95,7 +103,8 @@ func TestURLService_ShortenURL_Success(t *testing.T) {
 
 func TestURLService_ShortenURL_CollisionResolved(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN: "postgres://test:test@127.0.0.1:5432/test?sslmode=disable",
+		FlagDBDSN:           "",
+		FlagInMemoryStorage: true,
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -104,9 +113,7 @@ func TestURLService_ShortenURL_CollisionResolved(t *testing.T) {
 	ctx := context.Background()
 	txm := db.Parse(ctx, flags.FlagDBDSN, zapLogger)
 	mockRepo := new(MockURLRepository)
-
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := NewUserService(userRepo)
+	var userContext UserContext
 
 	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
@@ -129,7 +136,8 @@ func TestURLService_ShortenURL_CollisionResolved(t *testing.T) {
 
 func TestURLService_ShortenURL_AttemptsExceeded(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN: "postgres://test:test@127.0.0.1:5432/test?sslmode=disable",
+		FlagDBDSN:           "",
+		FlagInMemoryStorage: true,
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -138,9 +146,7 @@ func TestURLService_ShortenURL_AttemptsExceeded(t *testing.T) {
 	ctx := context.Background()
 	txm := db.Parse(ctx, flags.FlagDBDSN, zapLogger)
 	mockRepo := new(MockURLRepository)
-
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := NewUserService(userRepo)
+	var userContext UserContext
 
 	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
@@ -159,7 +165,8 @@ func TestURLService_ShortenURL_AttemptsExceeded(t *testing.T) {
 
 func TestURLService_ShortenURL_RepoFindError(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN: "postgres://test:test@127.0.0.1:5432/test?sslmode=disable",
+		FlagDBDSN:           "",
+		FlagInMemoryStorage: true,
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -168,9 +175,7 @@ func TestURLService_ShortenURL_RepoFindError(t *testing.T) {
 	ctx := context.Background()
 	txm := db.Parse(ctx, flags.FlagDBDSN, zapLogger)
 	mockRepo := new(MockURLRepository)
-
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := NewUserService(userRepo)
+	var userContext UserContext
 
 	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
@@ -190,7 +195,8 @@ func TestURLService_ShortenURL_RepoFindError(t *testing.T) {
 
 func TestURLService_ShortenURL_RepoSaveError(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN: "postgres://test:test@127.0.0.1:5432/test?sslmode=disable",
+		FlagDBDSN:           "",
+		FlagInMemoryStorage: true,
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -199,9 +205,7 @@ func TestURLService_ShortenURL_RepoSaveError(t *testing.T) {
 	ctx := context.Background()
 	txm := db.Parse(ctx, flags.FlagDBDSN, zapLogger)
 	mockRepo := new(MockURLRepository)
-
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := NewUserService(userRepo)
+	var userContext UserContext
 
 	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
@@ -222,7 +226,8 @@ func TestURLService_ShortenURL_RepoSaveError(t *testing.T) {
 
 func TestURLService_GetURL_Success(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN: "postgres://test:test@127.0.0.1:5432/test?sslmode=disable",
+		FlagDBDSN:           "",
+		FlagInMemoryStorage: true,
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -231,9 +236,7 @@ func TestURLService_GetURL_Success(t *testing.T) {
 	ctx := context.Background()
 	txm := db.Parse(ctx, flags.FlagDBDSN, zapLogger)
 	mockRepo := new(MockURLRepository)
-
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := NewUserService(userRepo)
+	var userContext UserContext
 
 	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
@@ -251,7 +254,8 @@ func TestURLService_GetURL_Success(t *testing.T) {
 
 func TestURLService_GetURL_NotFound(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN: "postgres://test:test@127.0.0.1:5432/test?sslmode=disable",
+		FlagDBDSN:           "",
+		FlagInMemoryStorage: true,
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -260,9 +264,7 @@ func TestURLService_GetURL_NotFound(t *testing.T) {
 	ctx := context.Background()
 	txm := db.Parse(ctx, flags.FlagDBDSN, zapLogger)
 	mockRepo := new(MockURLRepository)
-
-	userRepo := repository.NewUserRepository(txm.GetPool())
-	userContext := NewUserService(userRepo)
+	var userContext UserContext
 
 	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
