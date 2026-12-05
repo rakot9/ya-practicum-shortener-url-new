@@ -52,6 +52,15 @@ go test -cover ./...
 - как должно стать git remote add -m v2 template https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git
 - команда для смены репозитория шаблона: git remote set-url template https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git
 
+Было:
+origin	https://github.com/rakot9/ya-practicum-shortener-url.git (fetch)
+origin	https://github.com/rakot9/ya-practicum-shortener-url.git (push)
+template	https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git (fetch)
+template	https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/go-musthave-shortener-tpl.git (push)
+
+Выполним команду:
+
+
 Накатывание/откат миграций
 migrate create -ext sql -dir ./migrations -seq create_shortener_table
 migrate -database "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"  -path ./migrations up
@@ -63,6 +72,8 @@ go run . -f "test.txt"
 
 Запуск приложения с БД:
 go run . -d "postgres://velobos:test@127.0.0.1:5432/velobos?sslmode=disable"
+
+echo "COOKIE_SECRET=$(openssl rand -base64 32)" >> .env
 
 Запуск тестов:
 2 shortenertest -test.v -test.run=^TestIteration2$ -binary-path=cmd/shortener/shortener -source-path=.

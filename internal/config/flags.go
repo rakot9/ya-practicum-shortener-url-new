@@ -1,7 +1,11 @@
 package config
 
 import (
+	"encoding/base64"
+	"errors"
 	"flag"
+	"fmt"
+	"github.com/joho/godotenv"
 	"os"
 )
 
@@ -11,9 +15,10 @@ type Flags struct {
 	FlagFileStoragePath   string
 	FlagInMemoryStorage   bool
 	FlagDBDSN             string
+	CookieSecret          []byte
 }
 
-func ParseFlags(args []string) Flags {
+func ParseFlags(args []string) (Flags, error) {
 	fs := flag.NewFlagSet("shortner", flag.ContinueOnError)
 
 	defaultAddr := "localhost:8080"
@@ -45,5 +50,23 @@ func ParseFlags(args []string) Flags {
 
 	_ = fs.Parse(args)
 
-	return flags
+	_ = godotenv.Load()
+
+	cookieSigningKey := os.Getenv("COOKIE_SIGNING_KEY")
+	if cookieSigningKey == "" {
+		return Flags{}, errors.New("COOKIE_SIGNING_KEY is required")
+	}
+
+	key, err := base64.StdEncoding.DecodeString(cookieSigningKey)
+	if err != nil {
+		return Flags{}, fmt.Errorf("invalid COOKIE_SIGNING_KEY base64: %w", err)
+	}
+
+	if len(key) < 32 {
+		return Flags{}, fmt.Errorf("COOKIE_SIGNING_KEY must decode to at least 32 bytes, got %d", len(key))
+	}
+
+	flags.CookieSecret = key
+
+	return flags, nil
 }

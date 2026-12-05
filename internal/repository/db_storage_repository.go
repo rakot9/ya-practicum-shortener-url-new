@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/task"
 	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/txctx"
 	"time"
 )
@@ -21,6 +22,7 @@ var ErrShortURLConflict = errors.New("short url already exists")
 type Querier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+	Exec(ctx context.Context, sql string, arguments ...any) (pgconn.CommandTag, error)
 }
 
 type DBStorageRepository struct {
@@ -153,29 +155,31 @@ func (r *DBStorageRepository) FindUserURLs(ctx context.Context, userID *int32) (
 	return userURLs, nil
 }
 
-func (r *DBStorageRepository) DeleteUserURLs(ctx context.Context, userID *int32, URLs []string) ([]int32, error) {
-
-	rows, err := r.querier(ctx).Query(ctx, "UPDATE shortener SET is_deleted = true WHERE user_id = $1 AND short_url = ANY($2) RETURNING id", userID, URLs)
-
-	if err != nil {
-		return nil, fmt.Errorf("%w", err)
+func (r *DBStorageRepository) DeleteUserURLs(ctx context.Context, tasks []task.DeleteTask) error {
+	if len(tasks) == 0 {
+		return nil
 	}
 
-	defer rows.Close()
+	userIDs := make([]int32, len(tasks))
+	shortURLs := make([]string, len(tasks))
 
-	var updatedUserURLs []int32
-
-	for rows.Next() {
-		var id int32
-		if err := rows.Scan(&id); err != nil {
-			return nil, fmt.Errorf("row scan failed: %w", err)
-		}
-		updatedUserURLs = append(updatedUserURLs, id)
+	for i, task := range tasks {
+		userIDs[i] = *task.UserID
+		shortURLs[i] = task.ShortURL
 	}
 
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("rows iteration error: %w", err)
-	}
+	query := `
+		UPDATE shortener AS u
+		SET is_deleted = true
+		FROM (
+			SELECT unnest($1::int4[]) AS user_id,
+			       unnest($2::text[]) AS short_url
+		) AS batch
+		WHERE u.user_id = batch.user_id
+		  AND u.short_url = batch.short_url
+		  AND u.is_deleted = false;
+	`
 
-	return updatedUserURLs, nil
+	_, err := r.querier(ctx).Exec(ctx, query, userIDs, shortURLs)
+	return err
 }

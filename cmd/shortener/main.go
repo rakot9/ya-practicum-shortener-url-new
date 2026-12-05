@@ -24,12 +24,17 @@ type application struct {
 }
 
 func main() {
-	// get configuration to run app
-	flags := config.ParseFlags(os.Args[1:])
-
 	// configure logger
 	zapLogger, _ := zap.NewProduction()
 	defer zapLogger.Sync()
+
+	// get configuration to run app
+	flags, err := config.ParseFlags(os.Args[1:])
+
+	if err != nil {
+		zapLogger.Error("Ошибка при загрузке конфигурации: ", zap.Error(err))
+		os.Exit(1)
+	}
 
 	// configure DB connecton
 	ctx := context.Background()
@@ -42,13 +47,13 @@ func main() {
 	}
 
 	// init storage repository
-	storageRepo := app.initRepository(ctx)
+	storageRepo := app.initRepository()
 
 	// configure handler
 	handler := app.configureHandler(storageRepo)
 
 	// call router
-	router := router.Router(handler, zapLogger)
+	router := router.Router(handler, zapLogger, flags)
 
 	// close openned file handler
 	defer func() {
@@ -65,11 +70,14 @@ func main() {
 
 func (app *application) configureHandler(storageRepo service.URLRepository) *handler.Handler {
 
+	var userContext service.UserContext
 	// Инициализируем функционал получения пользователя из контекста
-	userRepo := repository.NewUserRepository(app.txm.GetPool())
-	userContext := service.NewUserService(userRepo)
+	if app.configParams.FlagDBDSN != "" {
+		userRepo := repository.NewUserRepository(app.txm.GetPool())
+		userContext = service.NewUserService(userRepo)
+	}
 
-	service := service.NewURLService(storageRepo, app.txm, userContext)
+	service := service.NewURLService(storageRepo, app.txm, userContext, app.logger)
 
 	cfg := &handler.FlagEnv{
 		FlagRunAddr:           app.configParams.FlagRunAddr,
@@ -80,7 +88,7 @@ func (app *application) configureHandler(storageRepo service.URLRepository) *han
 	return handler.NewHandler(service, cfg, app.txm, app.logger)
 }
 
-func (app *application) initRepository(ctx context.Context) service.URLRepository {
+func (app *application) initRepository() service.URLRepository {
 	var repo service.URLRepository
 	var err error
 

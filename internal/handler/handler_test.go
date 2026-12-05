@@ -44,7 +44,10 @@ func setupTestHandler(configParams config.Flags, storageRepo service.URLReposito
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := service.NewUserService(userRepo)
 
-	service := service.NewURLService(storageRepo, txm, userContext)
+	zapLogger, _ := zap.NewProduction()
+	defer zapLogger.Sync()
+
+	service := service.NewURLService(storageRepo, txm, userContext, zapLogger)
 
 	cfg := &FlagEnv{
 		FlagRunAddr:           configParams.FlagRunAddr,

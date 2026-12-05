@@ -15,8 +15,6 @@ import (
 	"go.uber.org/zap"
 )
 
-var secretKey = []byte("super-secret-key-at-least-32-bytes-long!")
-
 const cookieName = "user_id"
 
 var ErrInvalidCookie = errors.New("невалидная подпись или формат cookie")
@@ -49,11 +47,6 @@ func verifyAndExtract(signedValue string, secret []byte) (string, error) {
 		return "", ErrInvalidCookie
 	}
 
-	// Длина SHA-256 подписи всегда 32 байта
-	if len(raw) <= sha256.Size {
-		return "", ErrInvalidCookie
-	}
-
 	signature := raw[:sha256.Size]
 	value := string(raw[sha256.Size:])
 
@@ -72,11 +65,16 @@ func verifyAndExtract(signedValue string, secret []byte) (string, error) {
 		return "", ErrEmptyUserID
 	}
 
+	// Длина SHA-256 подписи всегда 32 байта
+	if len(raw) <= sha256.Size {
+		return "", ErrInvalidCookie
+	}
+
 	return value, nil
 }
 
 // EnsureUserCookieMiddleware проверяет куку, и если её нет или она подделана — выдает новую
-func EnsureUserCookieMiddleware(logger *zap.Logger) func(next http.Handler) http.Handler {
+func EnsureUserCookieMiddleware(logger *zap.Logger, secretKey []byte) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			var userUUID string

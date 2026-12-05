@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 
 	"net/http"
 	"net/url"
@@ -131,7 +130,7 @@ func (h *Handler) APIShortURLBatch(res http.ResponseWriter, req *http.Request) {
 
 	var BatchShortURLResponseItems []model.BatchResponseItem
 
-	BatchShortURLResponseItems, err = h.UrlService.ShortenBatch(req.Context(), batchRequestItems, h.logger, h.flagEnv.FlagRunShorternerAddr)
+	BatchShortURLResponseItems, err = h.UrlService.ShortenBatch(req.Context(), batchRequestItems, h.flagEnv.FlagRunShorternerAddr)
 
 	var isSetOriginalURLInStorage = false
 
@@ -242,9 +241,7 @@ func (h *Handler) APIUserURLsDelete(res http.ResponseWriter, req *http.Request) 
 		return
 	}
 
-	fmt.Println(batchRequestItems)
-
-	_, err = h.UrlService.DeleteUserURLs(req.Context(), batchRequestItems)
+	err = h.UrlService.DeleteUserURLs(req.Context(), batchRequestItems)
 
 	if err != nil {
 		http.Error(res, err.Error(), http.StatusInternalServerError)

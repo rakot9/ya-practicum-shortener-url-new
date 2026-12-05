@@ -26,6 +26,10 @@ func (u *UserService) getUser(ctx context.Context) (*int32, error) {
 		return nil, fmt.Errorf("failed to get userUUID from context")
 	}
 
+	if u.userRepo == nil {
+		return nil, nil
+	}
+
 	var userID *int32
 
 	userID, err := u.userRepo.CreateUser(ctx, userUUID)

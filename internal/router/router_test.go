@@ -25,7 +25,10 @@ func setupTestHandler(configParams config.Flags, storageRepo service.URLReposito
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := service.NewUserService(userRepo)
 
-	service := service.NewURLService(storageRepo, txm, userContext)
+	zapLogger, _ := zap.NewProduction()
+	defer zapLogger.Sync()
+
+	service := service.NewURLService(storageRepo, txm, userContext, zapLogger)
 
 	cfg := &handler.FlagEnv{
 		FlagRunAddr:           configParams.FlagRunAddr,
@@ -52,7 +55,7 @@ func TestRouter(t *testing.T) {
 	repo := initRepository(flags)
 	h := setupTestHandler(flags, repo, txm, zapLogger)
 
-	r := Router(h, zapLogger)
+	r := Router(h, zapLogger, flags)
 
 	// Структура табличного теста
 	tests := []struct {

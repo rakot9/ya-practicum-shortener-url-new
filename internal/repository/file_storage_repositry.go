@@ -11,6 +11,7 @@ import (
 
 	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config"
 	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/task"
 )
 
 type FileStorage struct {
@@ -146,6 +147,6 @@ func (r *FileStorgeRepository) FindUserURLs(ctx context.Context, userID *int32) 
 	return nil, nil
 }
 
-func (r *FileStorgeRepository) DeleteUserURLs(ctx context.Context, userID *int32, URLs []string) ([]int32, error) {
-	return nil, nil
+func (r *FileStorgeRepository) DeleteUserURLs(ctx context.Context, tasks []task.DeleteTask) error {
+	return nil
 }

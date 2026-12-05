@@ -7,6 +7,7 @@ import (
 	"github.com/rakot9/ya-practicum-shortener-url-new/internal/config/db"
 	"github.com/rakot9/ya-practicum-shortener-url-new/internal/model"
 	"github.com/rakot9/ya-practicum-shortener-url-new/internal/repository"
+	"github.com/rakot9/ya-practicum-shortener-url-new/internal/service/task"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"go.uber.org/zap"
@@ -52,8 +53,8 @@ func (r *MockURLRepository) FindUserURLs(ctx context.Context, userID *int32) ([]
 	return nil, nil
 }
 
-func (r *MockURLRepository) DeleteUserURLs(ctx context.Context, userID *int32, URLs []string) ([]int32, error) {
-	return nil, nil
+func (r *MockURLRepository) DeleteUserURLs(ctx context.Context, tasks []task.DeleteTask) error {
+	return nil
 }
 
 func TestURLService_ShortenURL_Success(t *testing.T) {
@@ -72,7 +73,7 @@ func TestURLService_ShortenURL_Success(t *testing.T) {
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := NewUserService(userRepo)
 
-	service := NewURLService(mockRepo, txm, userContext)
+	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
 	targetURL := "https://yandex.ru"
 
@@ -107,7 +108,7 @@ func TestURLService_ShortenURL_CollisionResolved(t *testing.T) {
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := NewUserService(userRepo)
 
-	service := NewURLService(mockRepo, txm, userContext)
+	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
 	targetURL := "https://yandex.ru"
 
@@ -141,7 +142,7 @@ func TestURLService_ShortenURL_AttemptsExceeded(t *testing.T) {
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := NewUserService(userRepo)
 
-	service := NewURLService(mockRepo, txm, userContext)
+	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
 	targetURL := "https://yandex.ru"
 
@@ -171,7 +172,7 @@ func TestURLService_ShortenURL_RepoFindError(t *testing.T) {
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := NewUserService(userRepo)
 
-	service := NewURLService(mockRepo, txm, userContext)
+	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
 	targetURL := "https://yandex.ru"
 	dbErr := errors.New("connection timeout")
@@ -202,7 +203,7 @@ func TestURLService_ShortenURL_RepoSaveError(t *testing.T) {
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := NewUserService(userRepo)
 
-	service := NewURLService(mockRepo, txm, userContext)
+	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
 	targetURL := "https://yandex.ru"
 	dbErr := errors.New("write permission denied")
@@ -234,7 +235,7 @@ func TestURLService_GetURL_Success(t *testing.T) {
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := NewUserService(userRepo)
 
-	service := NewURLService(mockRepo, txm, userContext)
+	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
 	expectedKey := "aB3dE6"
 	expectedURL := "https://yandex.ru"
@@ -263,7 +264,7 @@ func TestURLService_GetURL_NotFound(t *testing.T) {
 	userRepo := repository.NewUserRepository(txm.GetPool())
 	userContext := NewUserService(userRepo)
 
-	service := NewURLService(mockRepo, txm, userContext)
+	service := NewURLService(mockRepo, txm, userContext, zapLogger)
 
 	expectedKey := "nonexistent"
 
