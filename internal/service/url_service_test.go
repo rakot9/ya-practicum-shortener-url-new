@@ -68,8 +68,7 @@ func (mu *MockUserRepository) getUser(ctx context.Context) (*int32, error) {
 func TestURLService_ShortenURL_Success(t *testing.T) {
 
 	flags := config.Flags{
-		FlagDBDSN:           "",
-		FlagInMemoryStorage: true,
+		FlagDBDSN: "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -103,8 +102,7 @@ func TestURLService_ShortenURL_Success(t *testing.T) {
 
 func TestURLService_ShortenURL_CollisionResolved(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN:           "",
-		FlagInMemoryStorage: true,
+		FlagDBDSN: "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -136,8 +134,7 @@ func TestURLService_ShortenURL_CollisionResolved(t *testing.T) {
 
 func TestURLService_ShortenURL_AttemptsExceeded(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN:           "",
-		FlagInMemoryStorage: true,
+		FlagDBDSN: "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -165,8 +162,7 @@ func TestURLService_ShortenURL_AttemptsExceeded(t *testing.T) {
 
 func TestURLService_ShortenURL_RepoFindError(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN:           "",
-		FlagInMemoryStorage: true,
+		FlagDBDSN: "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -195,8 +191,7 @@ func TestURLService_ShortenURL_RepoFindError(t *testing.T) {
 
 func TestURLService_ShortenURL_RepoSaveError(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN:           "",
-		FlagInMemoryStorage: true,
+		FlagDBDSN: "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -226,8 +221,7 @@ func TestURLService_ShortenURL_RepoSaveError(t *testing.T) {
 
 func TestURLService_GetURL_Success(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN:           "",
-		FlagInMemoryStorage: true,
+		FlagDBDSN: "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
@@ -254,8 +248,7 @@ func TestURLService_GetURL_Success(t *testing.T) {
 
 func TestURLService_GetURL_NotFound(t *testing.T) {
 	flags := config.Flags{
-		FlagDBDSN:           "",
-		FlagInMemoryStorage: true,
+		FlagDBDSN: "",
 	}
 
 	zapLogger, _ := zap.NewProduction()
